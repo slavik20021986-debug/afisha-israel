@@ -43,8 +43,9 @@
                    : '<button class="btn" type="button" data-guide="' + i + '">' + cta + '</button>';
     return '<article class="card"><div class="art">' + (window.SCENES[e[5]] || '') + (photoFor(e) ? '<img class="photo" loading="lazy" alt="" src="' + photoFor(e) + '" onerror="this.remove()">' : '') +
       '<span class="date">' + esc(e[1]) + '</span><span class="chip" style="background:' + (CHIP[e[5]] || '#eee') + '">' + esc(e[5]) + '</span></div>' +
-      '<div class="body"><h3>' + esc(e[3]) + '</h3><div class="venue">' + esc(e[4]) + ' · ' + esc(e[2]) + '</div>' +
+      '<div class="body"><h3><button class="titlebtn" type="button" data-details="' + i + '">' + esc(e[3]) + '</button></h3><div class="venue">' + esc(e[4]) + ' · ' + esc(e[2]) + '</div>' +
       '<p class="desc">' + esc(e[7]) + '</p><div class="foot">' + price + btn + '</div>' +
+      '<button class="detailsbtn" type="button" data-details="' + i + '">Подробнее о событии</button>' +
       (info ? '' : '<button class="buy4me" type="button" data-buy="' + i + '">Купим за вас на русском</button>') +
       '<span class="seller">' + (info ? 'Источник: ' + esc(e[8]) : 'Продажа: ' + esc(w)) + '</span></div></article>';
   }
@@ -68,7 +69,28 @@
     document.getElementById('count').textContent = list.length + ' ' + plural(list.length);
     Array.prototype.forEach.call(document.querySelectorAll('.tab'), function (b) { b.setAttribute('aria-selected', b.getAttribute('data-tab') === state.tab); });
   }
+  function mapUrl(e) { return 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(e[13] || (e[4] + ', Иерусалим')); }
+  function openDetails(i) {
+    var e = DATA.events[i]; current = i;
+    var info = isInfo(e), sold = e[6] === 'Продано';
+    var long = (e[12] || e[7] || '').split(/\n+/).map(function (p) { return '<p>' + esc(p) + '</p>'; }).join('');
+    var ph = photoFor(e);
+    var html = '<div class="dimg">' + (window.SCENES[e[5]] || '') + (ph ? '<img class="photo" alt="" src="' + ph.replace('w=800', 'w=1200') + '" onerror="this.remove()">' : '') +
+      '<span class="chip" style="background:' + (CHIP[e[5]] || '#eee') + '">' + esc(e[5]) + '</span></div>' +
+      '<div class="dbody"><h2 id="d-title">' + esc(e[3]) + '</h2>' +
+      '<dl class="facts"><div><dt>Когда</dt><dd>' + esc(e[1]) + ' · ' + esc(e[2]) + '</dd></div>' +
+      '<div><dt>Где</dt><dd>' + esc(e[4]) + ' · <a href="' + mapUrl(e) + '" target="_blank" rel="noopener">на карте ↗</a></dd></div>' +
+      '<div><dt>Цена</dt><dd>' + (sold ? 'Билеты распроданы' : esc(e[6] || 'Уточняйте на сайте продавца')) + '</dd></div></dl>' +
+      '<div class="long">' + long + '</div>' +
+      (e[9] === 1 && !e[12] ? '<p class="thin">Подробного описания в открытых источниках пока нет.</p>' : '') +
+      '<div class="dact">' + (info ? '<a class="btn" href="' + esc(e[10]) + '" target="_blank" rel="noopener">Подробнее на сайте ↗</a>'
+        : '<button class="btn" type="button" data-guide="' + i + '">' + (sold ? 'Проверить билеты' : 'Купить билеты') + '</button><button class="buy4me" type="button" data-buy="' + i + '">Купим за вас на русском</button>') + '</div>' +
+      '<p class="note">Источники: ' + esc(e[8]) + '. Описание составлено по открытым источникам; перед покупкой сверяйте дату и время у продавца.</p></div>';
+    document.getElementById('d-content').innerHTML = html;
+    document.getElementById('details').hidden = false;
+  }
   function openGuide(i) {
+    document.getElementById('details').hidden = true;
     var e = DATA.events[i]; current = i; var w = where(e[10]);
     document.getElementById('g-title').textContent = e[3];
     document.getElementById('g-when').textContent = e[1] + ' · ' + e[2] + ' · ' + e[4];
@@ -82,20 +104,21 @@
     document.getElementById('b-title').textContent = e[3];
     document.getElementById('b-when').textContent = e[1] + ' · ' + e[2] + ' · ' + e[4];
     document.getElementById('b-form').hidden = false; document.getElementById('b-done').hidden = true;
-    document.getElementById('guide').hidden = true; document.getElementById('buy').hidden = false;
+    document.getElementById('guide').hidden = true; document.getElementById('details').hidden = true; document.getElementById('buy').hidden = false;
   }
   document.addEventListener('click', function (ev) {
-    var t = ev.target.closest('[data-tab],[data-more],[data-guide],[data-buy],[data-close],#g-buy,#b-send');
+    var t = ev.target.closest('[data-tab],[data-more],[data-details],[data-guide],[data-buy],[data-close],#g-buy,#b-send');
     if (!t) { if (ev.target.classList && ev.target.classList.contains('overlay')) ev.target.hidden = true; return; }
     if (t.hasAttribute('data-tab')) { state.tab = t.getAttribute('data-tab'); render(); }
     else if (t.hasAttribute('data-more')) { var k = t.getAttribute('data-more'); state.open[k] = !state.open[k]; render(); }
+    else if (t.hasAttribute('data-details')) openDetails(+t.getAttribute('data-details'));
     else if (t.hasAttribute('data-guide')) openGuide(+t.getAttribute('data-guide'));
     else if (t.hasAttribute('data-buy')) openBuy(+t.getAttribute('data-buy'));
     else if (t.id === 'g-buy') openBuy(current);
     else if (t.id === 'b-send') { document.getElementById('b-form').hidden = true; document.getElementById('b-done').hidden = false; }
-    else if (t.hasAttribute('data-close')) { document.getElementById('guide').hidden = true; document.getElementById('buy').hidden = true; }
+    else if (t.hasAttribute('data-close')) { ['guide','buy','details'].forEach(function (id) { document.getElementById(id).hidden = true; }); }
   });
-  document.addEventListener('keydown', function (ev) { if (ev.key === 'Escape') { document.getElementById('guide').hidden = true; document.getElementById('buy').hidden = true; } });
+  document.addEventListener('keydown', function (ev) { if (ev.key === 'Escape') { ['guide','buy','details'].forEach(function (id) { document.getElementById(id).hidden = true; }); } });
 
   fetch('../data/' + CITY + '.json', { cache: 'no-cache' }).then(function (r) { return r.json(); }).then(function (d) {
     DATA = d;
