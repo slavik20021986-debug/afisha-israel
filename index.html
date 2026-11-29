@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Афиша Израиля — культура на русском</title>
+<meta name="description" content="Театр, концерты, выставки и фестивали в городах Израиля. Описания на русском.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<header class="site"><div class="wrap top">
+<a class="brand" href=""><svg width="32" height="32" viewBox="0 0 34 34" aria-hidden="true"><rect x="1" y="1" width="32" height="32" rx="9" fill="none" stroke="#F59E0B" stroke-width="2"/><path d="M9 23 L17 9 L25 23 Z" fill="none" stroke="#fff" stroke-width="2" stroke-linejoin="round"/></svg><span><b>Афиша Израиля</b><small>вся культура на русском</small></span></a>
+<nav class="city" aria-label="Город"><a class="" href="jerusalem/">Иерусалим</a><span>Тель-Авив · скоро</span><span>Хайфа · скоро</span></nav>
+<div class="lang"><b>RU</b>иврит и английский — скоро</div>
+</div></header>
+<main class="wrap cityhero">
+<h1>Афиша Израиля на русском</h1><p class="lead">Театр, концерты, классика, стендап, выставки и фестивали — с описаниями на русском и помощью с покупкой билетов. Выберите город.</p>
+<div class="citygrid">
+<a class="citycard" href="jerusalem/"><b>Иерусалим</b><span>Афиша на неделю</span></a>
+<div class="citycard soon"><b>Тель-Авив</b><span>Скоро</span></div>
+<div class="citycard soon"><b>Хайфа</b><span>Скоро</span></div>
+</div></main>
+<footer class="site"><div class="wrap cols">
+<div><b>Афиша Израиля</b><span>О проекте</span><span>Для организаторов</span><span>Условия использования</span><span>Политика конфиденциальности</span><span>Доступность</span></div>
+<div><b>По категориям</b><a href="jerusalem/#theatre">Театр</a><a href="jerusalem/#classic">Классика</a><a href="jerusalem/#concert">Концерты</a><a href="jerusalem/#standup">Стендап</a><a href="jerusalem/#kids">Детям</a><a href="jerusalem/#expo">Выставки</a></div>
+<div><b>Поддержка</b><span>WhatsApp: [НОМЕР]</span><span>[ЧАСЫ РАБОТЫ]</span><b>Мы в соцсетях</b><span>Instagram · Facebook · Telegram (скоро)</span></div>
+</div><div class="wrap copy">© 2026 Афиша Израиля. <span id="updated"></span>. Перед покупкой сверяйте дату и время на сайте площадки.</div></footer>
+<script>fetch("data/jerusalem.json").then(r=>r.json()).then(d=>{document.getElementById("updated").textContent=d.updated});</script>
+</body>
+</html>
