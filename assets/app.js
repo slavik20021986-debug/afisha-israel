@@ -3,7 +3,7 @@
   var CITY = document.body.getAttribute('data-city');
   var CHIP = {'Театр':'#FDE2E2','Танец':'#FCE7F3','Концерт':'#DBEAFE','Классика':'#EDE9FE','Стендап':'#FFEDD5','Детям':'#FEF9C3','Фестиваль':'#FAE8FF','Выставка':'#CCFBF1','Лекция':'#DCFCE7','Бар / клуб':'#E7E5E4','Шоу':'#E0E7FF','Спорт':'#F1F5F9'};
   var SECTIONS = [['theatre','Театр',['Театр']],['classic','Классическая музыка',['Классика']],['concert','Концерты',['Концерт']],['show','Большие шоу',['Шоу']],['standup','Стендап',['Стендап']],['dance','Танец',['Танец']],['kids','Детям',['Детям']],['expo','Выставки и фестивали',['Выставка','Фестиваль']],['lecture','Лекции',['Лекция']],['bars','Бары с живой музыкой',['Бар / клуб']],['sport','Спорт',['Спорт']]];
-  var TABS = [['week','Вся неделя'],['weekend','Выходные'],['hanukkah','Ханука'],['free','Бесплатно']];
+  var TABS = [['week','Ближайшие 7 дней'],['month','Весь месяц'],['weekend','Выходные'],['hanukkah','Ханука'],['free','Бесплатно']];
   var TIPS = {
     'Mevalim':'Mevalim — агрегатор со скидками. Иногда он отправляет на сайт самой площадки: шаги там те же.',
     'Eventim':'На Eventim перед оплатой нужно войти или зарегистрироваться (הרשמה) — достаточно e-mail.',
@@ -12,6 +12,15 @@
     'Иерусалимский театр':'У Иерусалимского театра есть английская версия сайта — переключите язык вверху страницы.',
     'JSO':'У сайта JSO есть русская версия: переключите язык на Ru в верхней части страницы.'
   };
+  var PHOTO_BASE = "https://images.unsplash.com/photo-";
+  var PHOTOS = {"Театр": ["1514306191717-452ec28c7814", "1503095396549-807759245b35", "1562329265-95a6d7a83440", "1615414047026-802692414b79", "1615414015111-8d98cb65677e", "1762786113000-fa587fd3d69c"], "Классика": ["1551696785-927d4ac2d35b", "1465847899084-d164df4dedc6", "1519683109079-d5f539e1542f", "1571299803548-831c31e293e7", "1770101516568-f6a11a26219c", "1763627516727-2ca3e324fa59"], "Концерт": ["1459749411175-04bf5292ceea", "1470229722913-7c0e2dbbafd3", "1565035010268-a3816f98589a", "1524368535928-5b5e00ddc76b", "1540039155733-5bb30b53aa14", "1506157786151-b8491531f063"], "Шоу": ["1729553199933-c897fea4f41f", "1520242739010-44e95bde329e", "1560193347-8fb0827c57f0", "1542732351-fa2c82b0c746", "1764643588158-79ac8406f87b"], "Стендап": ["1511671782779-c97d3d27a1d4", "1527261834078-9b37d35a4a32", "1516280440614-37939bbacd81", "1475721027785-f74eccf877e2", "1585347110520-7a8a5c77af09"], "Танец": ["1550026593-cb89847b168d", "1541904845547-0eaf866de232", "1524330685423-3e1966445abe", "1550026593-f369f98df0af", "1560088161-ca82e528afc9"], "Детям": ["1530103862676-de8c9debad1d", "1575252663512-b25714ec27f9", "1517981834318-5f56734fe518", "1525351159099-81893194469e", "1771363340736-e3cc8d30cb11"], "Фестиваль": ["1675219119611-40323b738563", "1701187260247-fef58f0ba2a7", "1772775133313-5fd645997db0", "1661872742514-e4def93ccab2", "1608044838338-dd458d127926"], "Выставка": ["1578855019520-af8101c056e2", "1735605917461-4c1b77a6616f", "1563293743-a9761195b52e", "1680226312080-c3f9beff02ca", "1569783721854-33a99b4c0bae"], "Лекция": ["1587825140708-dfaf72ae4b04", "1519452575417-564c1401ecc0", "1758270705087-76e81a5117bd", "1594122230689-45899d9e6f69"], "Бар / клуб": ["1511192336575-5a79af67a629", "1503853585905-d53f628e46ac", "1514320291840-2e0a9bf2a9ae", "1781447062707-4b1371d0e62f", "1543007630-9710e4a00a20"], "Спорт": ["1629217855633-79a6925d6c47", "1679391029864-d46f366a456b", "1706675780107-7c43cc487928"]};
+  function photoFor(e) {
+    var list = PHOTOS[e[5]]; if (!list) return '';
+    var h = 0, k = e[3] + e[4]; for (var j = 0; j < k.length; j++) h = (h * 31 + k.charCodeAt(j)) >>> 0;
+    return PHOTO_BASE + list[h % list.length] + '?w=800&q=70&auto=format&fit=crop';
+  }
+  function today() { var d = new Date(); return new Date(d.getFullYear(), d.getMonth(), d.getDate()); }
+  function dayDiff(iso) { return Math.round((new Date(iso + 'T00:00:00') - today()) / 86400000); }
   var state = { tab: 'week', open: {} }, DATA = null, current = null;
 
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
@@ -19,6 +28,8 @@
   function where(u) { u = u || ''; if (u.indexOf('mevalim') >= 0) return 'Mevalim'; if (u.indexOf('eventim') >= 0) return 'Eventim'; if (u.indexOf('tickchak') >= 0) return 'Tickchak'; if (u.indexOf('khan.co.il') >= 0) return 'театр Хан'; if (u.indexOf('jerusalem-theatre') >= 0) return 'Иерусалимский театр'; if (u.indexOf('jso.co.il') >= 0) return 'JSO'; return 'источник'; }
   function isInfo(e) { return e[0] === 'run' || e[3].indexOf('дерби') >= 0 || e[6] === 'Бесплатно'; }
   function inTab(e, tab) {
+    if (e[0] !== 'run' && dayDiff(e[0]) < 0) return false;
+    if (tab === 'week') return e[0] === 'run' || dayDiff(e[0]) <= 6;
     if (tab === 'weekend') { if (e[0] === 'run') return false; var wd = new Date(e[0] + 'T12:00:00').getDay(); return wd === 5 || wd === 6; }
     if (tab === 'hanukkah') return (e[3] + ' ' + e[7]).indexOf('Ханук') >= 0 || e[3].indexOf('Winter') >= 0;
     if (tab === 'free') return e[6] === 'Бесплатно';
@@ -30,7 +41,7 @@
     var price = sold ? '<span class="sold">Билеты распроданы</span>' : '<span class="price">' + esc(e[6] || 'Цена на сайте') + '</span>';
     var btn = info ? '<a class="btn" href="' + esc(e[10]) + '" target="_blank" rel="noopener">' + cta + ' ↗</a>'
                    : '<button class="btn" type="button" data-guide="' + i + '">' + cta + '</button>';
-    return '<article class="card"><div class="art">' + (window.SCENES[e[5]] || '') +
+    return '<article class="card"><div class="art">' + (window.SCENES[e[5]] || '') + (photoFor(e) ? '<img class="photo" loading="lazy" alt="" src="' + photoFor(e) + '" onerror="this.remove()">' : '') +
       '<span class="date">' + esc(e[1]) + '</span><span class="chip" style="background:' + (CHIP[e[5]] || '#eee') + '">' + esc(e[5]) + '</span></div>' +
       '<div class="body"><h3>' + esc(e[3]) + '</h3><div class="venue">' + esc(e[4]) + ' · ' + esc(e[2]) + '</div>' +
       '<p class="desc">' + esc(e[7]) + '</p><div class="foot">' + price + btn + '</div>' +
@@ -39,9 +50,9 @@
   }
   function render() {
     var E = DATA.events;
-    var list = E.map(function (e, i) { return [e, i]; }).filter(function (p) { return inTab(p[0], state.tab); });
+    var list = E.map(function (e, i) { return [e, i]; }).filter(function (p) { return inTab(p[0], state.tab); }).sort(function (a, b) { var x = a[0][0] === 'run' ? '9' : a[0][0] + a[0][2], y = b[0][0] === 'run' ? '9' : b[0][0] + b[0][2]; return x < y ? -1 : x > y ? 1 : 0; });
     var html = '';
-    if (state.tab === 'week') {
+    if (state.tab === 'week' || state.tab === 'month') {
       var seen = {}, feat = list.filter(function (p) { if (p[0][11] !== 1 || seen[p[0][3]]) return false; seen[p[0][3]] = 1; return true; });
       if (feat.length) html += '<section class="block" id="top"><div class="bh"><div><h2>Выбор недели</h2><small>Самое заметное в городе на этой неделе</small></div></div><div class="grid">' + feat.map(function (p) { return card(p[0], p[1]); }).join('') + '</div></section>';
     }

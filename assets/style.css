@@ -79,3 +79,6 @@ footer .copy{border-top:1px solid #2E2E34;font-size:12px;color:#9A9AA2;padding:1
 .citycard{display:flex;flex-direction:column;gap:6px;padding:24px;border-radius:16px;background:#fff;border:1px solid #E4E4E0;text-decoration:none;color:#17171A}
 .citycard b{font-size:24px}
 .citycard.soon{opacity:.55}
+.art img.photo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.art::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.35) 0%,rgba(0,0,0,0) 35%)}
+.date,.chip{z-index:1}
