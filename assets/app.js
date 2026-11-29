@@ -26,6 +26,7 @@
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
   function plural(n) { return (n % 10 === 1 && n % 100 !== 11) ? 'событие' : ((n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 10 || n % 100 >= 20)) ? 'события' : 'событий'); }
   function where(u) { u = u || ''; if (u.indexOf('mevalim') >= 0) return 'Mevalim'; if (u.indexOf('eventim') >= 0) return 'Eventim'; if (u.indexOf('tickchak') >= 0) return 'Tickchak'; if (u.indexOf('khan.co.il') >= 0) return 'театр Хан'; if (u.indexOf('jerusalem-theatre') >= 0) return 'Иерусалимский театр'; if (u.indexOf('jso.co.il') >= 0) return 'JSO'; return 'источник'; }
+  function isGeneric(u) { u = u || ''; return /mevalim\.co\.il\/jerusalem\/?$|eventim\.co\.il\/city\/|khan\.co\.il\/shows-list|jerusalem-theatre\.co\.il\/eng\/?$|tickchak\.co\.il\/jeruslem|bac\.org\.il\/events/.test(u); }
   function isInfo(e) { return e[0] === 'run' || e[3].indexOf('дерби') >= 0 || e[6] === 'Бесплатно'; }
   function inTab(e, tab) {
     if (e[0] !== 'run' && dayDiff(e[0]) < 0) return false;
@@ -95,7 +96,10 @@
     document.getElementById('g-title').textContent = e[3];
     document.getElementById('g-when').textContent = e[1] + ' · ' + e[2] + ' · ' + e[4];
     document.getElementById('g-where').textContent = w;
-    var tip = document.getElementById('g-tip'); tip.textContent = TIPS[w] || ''; tip.hidden = !TIPS[w];
+    var gen = isGeneric(e[10]);
+    var tipText = (gen ? 'Внимание: прямой ссылки на это событие пока нет — откроется общая афиша продавца. Найдите там «' + e[3] + '» на ' + e[1] + (e[2] ? ' в ' + e[2] : '') + '. ' : '') + (TIPS[w] || '');
+    var tip = document.getElementById('g-tip'); tip.textContent = tipText; tip.hidden = !tipText;
+    document.getElementById('g-go').textContent = gen ? 'Открыть афишу продавца ↗' : 'Перейти на страницу покупки ↗';
     document.getElementById('g-go').href = e[10];
     document.getElementById('guide').hidden = false;
   }
