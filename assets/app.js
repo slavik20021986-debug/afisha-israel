@@ -25,7 +25,7 @@
 
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
   function plural(n) { return (n % 10 === 1 && n % 100 !== 11) ? 'событие' : ((n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 10 || n % 100 >= 20)) ? 'события' : 'событий'); }
-  function where(u) { u = u || ''; if (u.indexOf('mevalim') >= 0) return 'Mevalim'; if (u.indexOf('eventim') >= 0) return 'Eventim'; if (u.indexOf('tickchak') >= 0) return 'Tickchak'; if (u.indexOf('khan.co.il') >= 0) return 'театр Хан'; if (u.indexOf('jerusalem-theatre') >= 0) return 'Иерусалимский театр'; if (u.indexOf('jso.co.il') >= 0) return 'JSO'; return 'источник'; }
+  function where(u) { u = u || ''; if (u.indexOf('mevalim') >= 0) return 'Mevalim'; if (u.indexOf('eventim') >= 0) return 'Eventim'; if (u.indexOf('tickchak') >= 0) return 'Tickchak'; if (u.indexOf('khan.co.il') >= 0 || u.indexOf('khan.pres.global') >= 0) return 'театр Хан'; if (u.indexOf('yellowsubmarine') >= 0) return 'Yellow Submarine'; if (u.indexOf('ogo.co.il') >= 0) return 'OGO'; if (u.indexOf('jerusalem-theatre') >= 0) return 'Иерусалимский театр'; if (u.indexOf('jso.co.il') >= 0) return 'JSO'; return 'источник'; }
   function isGeneric(u) { u = u || ''; return /mevalim\.co\.il\/jerusalem\/?$|eventim\.co\.il\/city\/|khan\.co\.il\/shows-list|jerusalem-theatre\.co\.il\/eng\/?$|tickchak\.co\.il\/jeruslem|bac\.org\.il\/events/.test(u); }
   function isInfo(e) { return e[0] === 'run' || e[3].indexOf('дерби') >= 0 || e[6] === 'Бесплатно'; }
   function inTab(e, tab) {
