@@ -122,7 +122,7 @@
     else if (t.hasAttribute('data-guide')) openGuide(+t.getAttribute('data-guide'));
     else if (t.hasAttribute('data-buy')) openBuy(+t.getAttribute('data-buy'));
     else if (t.id === 'g-buy') openBuy(current);
-    else if (t.id === 'b-send') { document.getElementById('b-form').hidden = true; document.getElementById('b-done').hidden = false; }
+    else if (t.id === 'b-send') { var ev2 = DATA.events[current], v = function (id) { var x = document.getElementById(id); return x ? x.value.trim() : ''; }; var msg = 'Здравствуйте! Прошу купить билеты.\nСобытие: ' + ev2[3] + '\nКогда: ' + ev2[1] + ' ' + ev2[2] + '\nГде: ' + ev2[4] + '\nБилетов: ' + v('b-qty') + (v('b-notes') ? '\nПожелания: ' + v('b-notes') : '') + (v('b-name') ? '\nИмя: ' + v('b-name') : '') + (v('b-phone') ? '\nТелефон: ' + v('b-phone') : '') + '\nСтраница продавца: ' + ev2[10]; window.open('https://wa.me/972526236134?text=' + encodeURIComponent(msg), '_blank', 'noopener'); document.getElementById('b-form').hidden = true; document.getElementById('b-done').hidden = false; }
     else if (t.hasAttribute('data-close')) { ['guide','buy','details'].forEach(function (id) { document.getElementById(id).hidden = true; }); }
   });
   document.addEventListener('keydown', function (ev) { if (ev.key === 'Escape') { ['guide','buy','details'].forEach(function (id) { document.getElementById(id).hidden = true; }); } });
