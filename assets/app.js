@@ -8,7 +8,9 @@
     'Mevalim':'Mevalim — агрегатор со скидками. Иногда он отправляет на сайт самой площадки: шаги там те же.',
     'Eventim':'На Eventim перед оплатой нужно войти или зарегистрироваться (הרשמה) — достаточно e-mail.',
     'Tickchak':'Tickchak сам билеты не продаёт: нажмите לאתר המכירה (на сайт продажи) и оформляйте там.',
-    'театр Хан':'У театра Хан своя касса на сайте: выберите спектакль в репертуаре и дату.',
+    'театр Хан':'Ссылка ведёт сразу в кассу театра Хан на нужный спектакль и дату: выберите места на схеме зала (במה — сцена), затем тип билета и оплату.',
+    'Yellow Submarine':'У Yellow Submarine есть английская версия страницы концерта; кнопка покупки открывает форму продажи билетов.',
+    'OGO':'OGO — справочник событий: на странице есть кнопка «Купить билеты», она ведёт к продавцу.',
     'Иерусалимский театр':'У Иерусалимского театра есть английская версия сайта — переключите язык вверху страницы.',
     'JSO':'У сайта JSO есть русская версия: переключите язык на Ru в верхней части страницы.'
   };
@@ -26,6 +28,7 @@
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
   function plural(n) { return (n % 10 === 1 && n % 100 !== 11) ? 'событие' : ((n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 10 || n % 100 >= 20)) ? 'события' : 'событий'); }
   function where(u) { u = u || ''; if (u.indexOf('mevalim') >= 0) return 'Mevalim'; if (u.indexOf('eventim') >= 0) return 'Eventim'; if (u.indexOf('tickchak') >= 0) return 'Tickchak'; if (u.indexOf('khan.co.il') >= 0 || u.indexOf('khan.pres.global') >= 0) return 'театр Хан'; if (u.indexOf('yellowsubmarine') >= 0) return 'Yellow Submarine'; if (u.indexOf('ogo.co.il') >= 0) return 'OGO'; if (u.indexOf('jerusalem-theatre') >= 0) return 'Иерусалимский театр'; if (u.indexOf('jso.co.il') >= 0) return 'JSO'; return 'источник'; }
+  function pageLang(u) { u = u || ''; if (/\/ru\//.test(u)) return 'ru'; if (/\/en\/|\/eng\/?|jso\.co\.il\/en/.test(u)) return 'en'; return 'he'; }
   function isGeneric(u) { u = u || ''; return /mevalim\.co\.il\/jerusalem\/?$|eventim\.co\.il\/city\/|khan\.co\.il\/shows-list|jerusalem-theatre\.co\.il\/eng\/?$|tickchak\.co\.il\/jeruslem|bac\.org\.il\/events/.test(u); }
   function isInfo(e) { return e[0] === 'run' || e[3].indexOf('дерби') >= 0 || e[6] === 'Бесплатно'; }
   function inTab(e, tab) {
@@ -97,7 +100,7 @@
     document.getElementById('g-when').textContent = e[1] + ' · ' + e[2] + ' · ' + e[4];
     document.getElementById('g-where').textContent = w;
     var gen = isGeneric(e[10]);
-    var tipText = (gen ? 'Внимание: прямой ссылки на это событие пока нет — откроется общая афиша продавца. Найдите там «' + e[3] + '» на ' + e[1] + (e[2] ? ' в ' + e[2] : '') + '. ' : '') + (TIPS[w] || '');
+    var tipText = (gen ? 'Внимание: прямой ссылки на это событие пока нет — откроется общая афиша продавца. Найдите там «' + e[3] + '» на ' + e[1] + (e[2] ? ' в ' + e[2] : '') + '. ' : '') + ({ru:'Страница продавца откроется на русском языке. ', en:'Страница продавца откроется на английском языке. ', he:'У этого продавца страница только на иврите — ниже подсказки, а можно поручить покупку нам. '}[pageLang(e[10])]) + (TIPS[w] || '');
     var tip = document.getElementById('g-tip'); tip.textContent = tipText; tip.hidden = !tipText;
     document.getElementById('g-go').textContent = gen ? 'Открыть афишу продавца ↗' : 'Перейти на страницу покупки ↗';
     document.getElementById('g-go').href = e[10];
