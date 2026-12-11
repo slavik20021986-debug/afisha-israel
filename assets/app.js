@@ -50,7 +50,6 @@
       '<div class="body"><h3><button class="titlebtn" type="button" data-details="' + i + '">' + esc(e[3]) + '</button></h3><div class="venue">' + esc(e[4]) + ' · ' + esc(e[2]) + '</div>' +
       '<p class="desc">' + esc(e[7]) + '</p><div class="foot">' + price + btn + '</div>' +
       '<button class="detailsbtn" type="button" data-details="' + i + '">Подробнее о событии</button>' +
-      (info ? '' : '<button class="buy4me" type="button" data-buy="' + i + '">Купим за вас на русском</button>') +
       '<span class="seller">' + (info ? 'Источник: ' + esc(e[8]) : 'Продажа: ' + esc(w)) + '</span></div></article>';
   }
   function render() {
@@ -88,7 +87,7 @@
       '<div class="long">' + long + '</div>' +
       (e[9] === 1 && !e[12] ? '<p class="thin">Подробного описания в открытых источниках пока нет.</p>' : '') +
       '<div class="dact">' + (info ? '<a class="btn" href="' + esc(e[10]) + '" target="_blank" rel="noopener">Подробнее на сайте ↗</a>'
-        : '<button class="btn" type="button" data-guide="' + i + '">' + (sold ? 'Проверить билеты' : 'Купить билеты') + '</button><button class="buy4me" type="button" data-buy="' + i + '">Купим за вас на русском</button>') + '</div>' +
+        : '<button class="btn" type="button" data-guide="' + i + '">' + (sold ? 'Проверить билеты' : 'Купить билеты') + '</button>') + '</div>' +
       '<p class="note">Источники: ' + esc(e[8]) + '. Описание составлено по открытым источникам; перед покупкой сверяйте дату и время у продавца.</p></div>';
     document.getElementById('d-content').innerHTML = html;
     document.getElementById('details').hidden = false;
@@ -100,7 +99,7 @@
     document.getElementById('g-when').textContent = e[1] + ' · ' + e[2] + ' · ' + e[4];
     document.getElementById('g-where').textContent = w;
     var gen = isGeneric(e[10]);
-    var tipText = (gen ? 'Внимание: прямой ссылки на это событие пока нет — откроется общая афиша продавца. Найдите там «' + e[3] + '» на ' + e[1] + (e[2] ? ' в ' + e[2] : '') + '. ' : '') + ({ru:'Страница продавца откроется на русском языке. ', en:'Страница продавца откроется на английском языке. ', he:'У этого продавца страница только на иврите — ниже подсказки, а можно поручить покупку нам. '}[pageLang(e[10])]) + (TIPS[w] || '');
+    var tipText = (gen ? 'Внимание: прямой ссылки на это событие пока нет — откроется общая афиша продавца. Найдите там «' + e[3] + '» на ' + e[1] + (e[2] ? ' в ' + e[2] : '') + '. ' : '') + ({ru:'Страница продавца откроется на русском языке. ', en:'Страница продавца откроется на английском языке. ', he:'У этого продавца страница только на иврите — ниже подсказки. '}[pageLang(e[10])]) + (TIPS[w] || '');
     var tip = document.getElementById('g-tip'); tip.textContent = tipText; tip.hidden = !tipText;
     document.getElementById('g-go').textContent = gen ? 'Открыть афишу продавца ↗' : 'Перейти на страницу покупки ↗';
     document.getElementById('g-go').href = e[10];
